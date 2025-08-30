@@ -1,0 +1,19 @@
+<!-- templates/fragments/variants.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="variants">
+    <div class="notification" style="background:#f7f7f7; border:1px solid #eee; border-radius:8px; padding:8px;">
+        <strong>Variants</strong>
+        <div th:if="${#lists.isEmpty(variants)}">No variants in JSON.</div>
+        <ul th:if="${!#lists.isEmpty(variants)}">
+            <li th:each="v : ${variants}">
+                <span th:text="${v['title'] ?: 'Untitled'}"></span>
+                <span th:if="${v['price'] != null}"> — $<span th:text="${v['price']}"></span></span>
+                <span th:if="${v['sku'] != null}" class="muted"> (SKU: <span th:text="${v['sku']}"></span>)</span>
+            </li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

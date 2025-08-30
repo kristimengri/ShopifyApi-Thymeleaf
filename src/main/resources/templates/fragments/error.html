@@ -1,0 +1,13 @@
+<!-- New: templates/fragments/error.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="error-list">
+    <div class="notification error">
+        <ul>
+            <li th:each="err : ${errors}" th:text="${err}"></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

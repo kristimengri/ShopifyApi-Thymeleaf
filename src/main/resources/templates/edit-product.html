@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Product</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@webawesome/core@1.0.0/dist/css/webawesome-core.min.css">
+    <style>
+        :root {
+            --wa-blue-60: #0066cc;
+            --wa-red-60: #d93945;
+            --wa-green-60: #268e6c;
+            --wa-gray-10: #f2f2f2;
+            --wa-spacing-1: 0.5rem;
+            --wa-spacing-2: 1rem;
+        }
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: var(--wa-spacing-2); }
+        .table { width: 100%; border-collapse: collapse; margin: var(--wa-spacing-2) 0; }
+        .table th, .table td { padding: var(--wa-spacing-1); border: 1px solid #ddd; text-align: left; }
+        .table th { background-color: var(--wa-blue-60); color: white; }
+        .btn { padding: var(--wa-spacing-1) var(--wa-spacing-2); margin: 0.25rem; border: none; border-radius: 0.5rem; cursor: pointer; }
+        .btn-primary { background-color: var(--wa-blue-60); color: white; }
+        .btn-danger { background-color: var(--wa-red-60); color: white; }
+        .btn-success { background-color: var(--wa-green-60); color: white; }
+        .form-group { margin-bottom: var(--wa-spacing-2); }
+        label { display: block; margin-bottom: var(--wa-spacing-1); }
+        input[type="text"], input[type="number"] { width: 100%; padding: var(--wa-spacing-1); border: 1px solid #ddd; border-radius: 0.25rem; }
+    </style>
+</head>
+<body>
+<h1>Edit Product</h1>
+
+<form th:action="@{/products/update/{id}(id=${product.id})}" method="post" id="edit-product-form">
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" th:value="${product.title}" required>
+    </div>
+
+    <div class="form-group">
+        <label for="price">Price</label>
+        <input type="number" step="0.01" id="price" name="price" th:value="${product.price}" required>
+    </div>
+
+    <div class="form-group">
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" th:value="${product.description}">
+    </div>
+
+    <div class="form-group">
+        <label for="imageUrl">Image URL</label>
+        <input type="text" id="imageUrl" name="imageUrl" th:value="${product.imageUrl}">
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        <i class="fas fa-save"></i> Update Product
+    </button>
+    <a href="/products" class="btn btn-primary">
+        <i class="fas fa-times"></i> Cancel
+    </a>
+</form>
+
+<hr>
+
+<h2>All Products</h2>
+<table class="table">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Price</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${products}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.title}"></td>
+        <td th:text="${'$' + p.price}"></td>
+        <td>
+            <a th:href="@{/products/edit/{id}(id=${p.id})}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <button class="btn btn-danger"
+                    hx-delete="@{/products/{id}(id=${p.id})}"
+                    hx-confirm="Are you sure you want to delete this product?"
+                    hx-target="closest tr"
+                    hx-swap="delete">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    // Optional: Add HTMX for the edit form if you want AJAX updates
+    document.getElementById('edit-product-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+        const productId = [[${product.id}]];
+
+        htmx.ajax('POST', '/products/update/' + productId, {
+            values: Object.fromEntries(formData),
+            target: 'body', // Or specific target if you want partial updates
+            swap: 'outerHTML'
+        });
+    });
+</script>
+</body>
+</html>

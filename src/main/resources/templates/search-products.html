@@ -1,0 +1,22 @@
+<!-- templates/search-products.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Search Products</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@webawesome/core@1.0.0/dist/css/webawesome-core.min.css">
+</head>
+<body>
+<h1>Search Products</h1>
+
+<input type="text" class="search-box" placeholder="Type to search..."
+       name="query" th:value="${searchQuery}"
+       hx-get="@{/products/search}"
+       hx-trigger="keyup changed delay:400ms"
+       hx-target="#product-table">
+
+<div id="product-table" th:replace="fragments/product-table :: product-table"></div>
+
+<a href="/products" class="btn btn-primary" style="margin-top: 12px;">Back</a>
+</body>
+</html>
